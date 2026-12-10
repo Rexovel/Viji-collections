@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viji Collections</title>
+<style>
+:root{
+ --purple:#64265f;--pink:#a33b83;--gold:#d9ad55;
+ --bg:#fff8fc;--text:#302032;--light:#f4eaf3;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{
+ background:linear-gradient(120deg,#481849,#8c3479);
+ color:white;padding:20px 5%;display:flex;
+ justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px
+}
+.logo{font-family:Georgia,serif;font-size:29px;color:#ffe4a4;font-weight:bold}
+.tagline{font-size:12px;margin-top:5px}
+nav{
+ display:flex;gap:8px;padding:12px 4%;background:white;
+ position:sticky;top:0;z-index:5;overflow:auto;
+ border-bottom:1px solid #eadbea
+}
+button{
+ border:0;border-radius:9px;padding:11px 15px;
+ background:var(--purple);color:white;font-weight:bold;cursor:pointer
+}
+nav button{background:var(--light);color:var(--purple);white-space:nowrap}
+nav button.active{background:var(--purple);color:white}
+main{max-width:1100px;margin:auto;padding:20px 4% 50px}
+section.hidden{display:none}
+.hero{
+ background:linear-gradient(120deg,#f2d9ed,#fff0d4);
+ padding:30px;border-radius:18px;display:flex;
+ justify-content:space-between;align-items:center;gap:15px
+}
+.hero h1{font-family:Georgia,serif;color:var(--purple);font-size:clamp(28px,5vw,44px);margin:0}
+.hero p{line-height:1.6}
+.heroIcon{font-size:70px}
+h2,h3{color:var(--purple)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card,.panel{
+ background:white;border:1px solid #eadbea;border-radius:13px;
+ padding:14px;box-shadow:0 4px 14px #4818490b;margin-bottom:14px
+}
+.placeholder{
+ height:130px;border-radius:10px;
+ background:linear-gradient(135deg,#f3e1f0,#fff0d5);
+ display:grid;place-items:center;font-size:42px
+}
+.price{color:var(--pink);font-size:19px;font-weight:bold}
+.muted{color:#806f82;font-size:13px}
+input,select,textarea{
+ width:100%;padding:11px;border:1px solid #dacbdb;
+ border-radius:8px;margin:5px 0 12px;font:inherit;background:white
+}
+label{font-size:13px;font-weight:bold}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stat{background:#f5eaf4;padding:14px;border-radius:12px;flex:1;min-width:130px}
+.stat b{display:block;color:var(--purple);font-size:23px;margin-top:7px}
+.tablewrap{overflow-x:auto;border:1px solid #eadbea;border-radius:10px}
+table{width:100%;border-collapse:collapse;background:white;font-size:13px}
+td,th{padding:10px;text-align:left;border-bottom:1px solid #eee}
+th{background:#f4eaf3;color:var(--purple)}
+.notice{background:#fff3d7;border:1px solid #ead092;padding:12px;border-radius:10px;font-size:13px;line-height:1.5}
+.smallbtn{padding:7px 10px;font-size:12px}
+.danger{background:#a63232}
+.green{color:green}
+footer{text-align:center;color:#806f82;padding:25px;font-size:12px}
+@media(max-width:600px){
+ header{padding:15px 4%}.hero{padding:20px}.heroIcon{font-size:45px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <div class="logo">✿ VIJI COLLECTIONS</div>
+  <div class="tagline">Your Style, Your Choice</div>
+ </div>
+ <div>Women's Fashion Store</div>
+</header>
+
+<nav>
+ <button class="active" onclick="showPage('shop',this)">Home / Shop</button>
+ <button onclick="showPage('cart',this)">Cart (<span id="cartCount">0</span>)</button>
+ <button onclick="showPage('admin',this)">Admin Dashboard</button>
+</nav>
+
+<main>
+
+<!-- SHOPPING PAGE -->
+<section id="shop">
+ <div class="hero">
+  <div>
+   <h1>Discover Your Style</h1>
+   <p>Sarees • Blouse Bits • Chudithars • More</p>
+   <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+  </div>
+  <div class="heroIcon">🪷</div>
+ </div>
+
+ <h2 id="products">Our Collections</h2>
+ <p class="muted">Explore our latest collection.</p>
+ <div class="grid" id="productGrid"></div>
+</section>
+
+<!-- CART PAGE -->
+<section id="cart" class="hidden">
+ <h2>Shopping Cart</h2>
+ <div id="cartItems" class="panel"></div>
+ <h3 id="cartTotal">Total: ₹0</h3>
+
+ <div class="panel">
+  <h3>Customer Details</h3>
+  <label>Name</label>
+  <input id="orderName" placeholder="Your name">
+  <label>Mobile Number</label>
+  <input id="orderPhone" placeholder="Mobile number" inputmode="tel">
+  <label>Address</label>
+  <textarea id="orderAddress" placeholder="Delivery address"></textarea>
+  <button onclick="placeOrder()">Submit Order Request</button>
+  <p class="muted">No online payment. Contact the store for order confirmation.</p>
+ </div>
+</section>
+
+<!-- ADMIN PAGE -->
+<section id="admin" class="hidden">
+ <h2>Admin Dashboard</h2>
+
+ <div class="notice">
+  <b>Demo version:</b> Data is stored only in this browser on this device.
+  Do not enter real customer details or financial records until secure login,
+  cloud database and backups are added.
+ </div>
+
+ <div class="row" style="margin:15px 0">
+  <div class="stat">Products<b id="totalProducts">0</b></div>
+  <div class="stat">Customers<b id="totalCustomers">0</b></div>
+  <div class="stat">Pending Amount<b id="totalPending">₹0</b></div>
+ </div>
+
+ <!-- ADD PRODUCT -->
+ <div class="panel">
+  <h3>Add New Product</h3>
+  <div class="formgrid">
+   <div><label>Product Name</label><input id="pName" placeholder="Cotton Saree"></div>
+   <div><label>Category</label>
+    <select id="pCategory">
+     <option>Saree</option><option>Blouse Bits</option>
+     <option>Chudithar</option><option>Accessories</option><option>Other</option>
+    </select>
+   </div>
+   <div><label>Price (₹)</label><input id="pPrice" type="number" min="1"></div>
+   <div><label>Stock Quantity</label><input id="pStock" type="number" min="0"></div>
+  </div>
+  <button onclick="addProduct()">Add Product</button>
+ </div>
+
+ <!-- STOCK -->
+ <div class="panel">
+  <h3>Product & Stock Details</h3>
+  <div class="tablewrap">
+   <table>
+    <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+    <tbody id="productRows"></tbody>
+   </table>
+  </div>
+ </div>
+
+ <!-- ADD SALE -->
+ <div class="panel">
+  <h3>Record Customer Sale</h3>
+  <div class="formgrid">
+   <div><label>Customer Name</label><input id="cName"></div>
+   <div><label>Mobile Number</label><input id="cPhone"></div>
+   <div><label>Item Name</label><input id="cItem" placeholder="Saree name"></div>
+   <div><label>Total Amount (₹)</label><input id="cTotal" type="number" min="1"></div>
+   <div><label>Received Now (₹)</label><input id="cPaid" type="number" min="0" value="0"></div>
+   <div><label>Date</label><input id="cDate" type="date"></div>
+  </div>
+  <button onclick="addSale()">Save Sale</button>
+ </div>
+
+ <!-- ADD PAYMENT -->
+ <div class="panel">
+  <h3>Record Weekly / Partial Payment</h3>
+  <div class="formgrid">
+   <div><label>Customer</label><select id="payCustomer"></select></div>
+   <div><label>Amount Received (₹)</label><input id="payAmount" type="number" min="1"></div>
+   <div><label>Payment Date</label><input id="payDate" type="date"></div>
+   <div><label>Note</label><input id="payNote" placeholder="Weekly payment"></div>
+  </div>
+  <button onclick="addPayment()">Save Payment</button>
+ </div>
+
+ <!-- CUSTOMER BALANCES -->
+ <div class="panel">
+  <h3>Customer Balance Details</h3>
+  <div class="tablewrap">
+   <table>
+    <thead><tr><th>Customer</th><th>Mobile</th><th>Item</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead>
+    <tbody id="customerRows"></tbody>
+   </table>
+  </div>
+ </div>
+
+ <!-- PAYMENT HISTORY -->
+ <div class="panel">
+  <h3>Payment History</h3>
+  <div class="tablewrap">
+   <table>
+    <thead><tr><th>Date</th><th>Customer</th><th>Amount</th><th>Note</th></tr></thead>
+    <tbody id="paymentRows"></tbody>
+   </table>
+  </div>
+ </div>
+
+ <!-- RETURNS -->
+ <div class="panel">
+  <h3>Record Product Return</h3>
+  <div class="formgrid">
+   <div><label>Customer</label><select id="returnCustomer"></select></div>
+   <div><label>Returned Item</label><input id="returnItem"></div>
+   <div><label>Refund Amount (₹)</label><input id="returnAmount" type="number" min="0"></div>
+   <div><label>Return Date</label><input id="returnDate" type="date"></div>
+   <div><label>Refund Status</label>
+    <select id="refundStatus">
+     <option>Refund Pending</option><option>Refund Paid</option><option>Exchange</option>
+    </select>
+   </div>
+  </div>
+  <button onclick="addReturn()">Save Return</button>
+ </div>
+
+ <div class="panel">
+  <h3>Return History</h3>
+  <div class="tablewrap">
+   <table>
+    <thead><tr><th>Date</th><th>Customer</th><th>Item</th><th>Refund</th><th>Status</th></tr></thead>
+    <tbody id="returnRows"></tbody>
+   </table>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>Order Requests</h3>
+  <div class="tablewrap">
+   <table>
+    <thead><tr><th>Customer</th><th>Mobile</th><th>Items</th><th>Total</th><th>Date</th></tr></thead>
+    <tbody id="orderRows"></tbody>
+   </table>
+  </div>
+ </div>
+
+</section>
+</main>
+
+<footer>© Viji Collections | Your Style, Your Choice</footer>
+
+<script>
+const KEY="vijiCollectionsDemoV1";
+
+let data={
+ products:[
+  {id:1,name:"Classic Cotton Saree",category:"Saree",price:450,stock:10},
+  {id:2,name:"Daily Wear Saree",category:"Saree",price:550,stock:8},
+  {id:3,name:"Designer Blouse Bits",category:"Blouse Bits",price:150,stock:15},
+  {id:4,name:"Chudithar Material",category:"Chudithar",price:650,stock:6}
+ ],
+ customers:[],payments:[],returns:[],orders:[]
+};
+let cart=[];
+
+function loadData(){
+ try{
+  const saved=localStorage.getItem(KEY);
+  if(saved)data=JSON.parse(saved);
+ }catch(e){console.log("Storage unavailable");}
+}
+function saveData(){
+ try{localStorage.setItem(KEY,JSON.stringify(data));}
+ catch(e){alert("Unable to save data in this browser.");}
+}
+function money(n){return "₹"+Number(n||0).toLocaleString("en-IN");}
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function today(){
+ return new Date().toISOString().slice(0,10);
+}
+function showPage(page,btn){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(page).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ if(page==="admin")renderAdmin();
+ if(page==="cart")renderCart();
+}
+function renderShop(){
+ const grid=document.getElementById("productGrid");
+ grid.innerHTML="";
+ data.products.forEach(p=>{
+  grid.innerHTML+=`
+   <div class="card">
+    <div class="placeholder">🛍️</div>
+    <h3>${safe(p.name)}</h3>
+    <div class="muted">${safe(p.category)}</div>
+    <p class="price">${money(p.price)}</p>
+    <p class="muted">${p.stock>0?"Available":"Out of stock"}</p>
+    <button ${p.stock<=0?"disabled":""} onclick="addCart(${p.id})">Add to Cart</button>
+   </div>`;
+ });
+}
+function addCart(id){
+ const p=data.products.find(x=>x.id===id);
+ if(!p||p.stock<1)return alert("Product out of stock");
+ const item=cart.find(x=>x.id===id);
+ if(item){
+  if(item.qty>=p.stock)return alert("Available stock limit reached");
+  item.qty++;
+ }else cart.push({id:p.id,qty:1});
+ updateCartCount();
+ alert("Added to cart");
+}
+function updateCartCount(){
+ document.getElementById("cartCount").textContent=
+  cart.reduce((s,x)=>s+x.qty,0);
+}
+function renderCart(){
+ const box=document.getElementById("cartItems");
+ if(!cart.length){
+  box.innerHTML="<p>Your cart is empty.</p>";
+  document.getElementById("cartTotal").textContent="Total: ₹0";
+  return;
+ }
+ let total=0;
+ box.innerHTML=cart.map(x=>{
+  const p=data.products.find(y=>y.id===x.id);
+  if(!p)return "";
+  total+=p.price*x.qty;
+  return `<div class="row" style="justify-content:space-between;border-bottom:1px solid #eee;padding:10px 0">
+   <span>${safe(p.name)} × ${x.qty}</span>
+   <b>${money(p.price*x.qty)}</b>
+   <button class="smallbtn danger" onclick="removeCart(${p.id})">Remove</button>
+  </div>`;
+ }).join("");
+ document.getElementById("cartTotal").textContent="Total: "+money(total);
+}
+function removeCart(id){
+ cart=cart.filter(x=>x.id!==id);updateCartCount();renderCart();
+}
+function placeOrder(){
+ if(!cart.length)return alert("Cart is empty");
+ const name=document.getElementById("orderName").value.trim();
+ const phone=document.getElementById("orderPhone").value.trim();
+ const address=document.getElementById("orderAddress").value.trim();
+ if(!name||!phone||!address)return alert("Please fill all customer details");
+ const items=[];let total=0;
+ for(const x of cart){
+  const p=data.products.find(y=>y.id===x.id);
+  if(!p||p.stock<x.qty)return alert("Stock changed. Please check your cart.");
+  items.push(p.name+" x "+x.qty);total+=p.price*x.qty;
+ }
+ data.orders.push({name,phone,address,items:items.join(", "),total,date:today()});
+ saveData();cart=[];updateCartCount();renderCart();
+ alert("Order request saved in this browser. Contact the store to confirm.");
+ document.getElementById("orderName").value="";
+ document.getElementById("orderPhone").value="";
+ document.getElementById("orderAddress").value="";
+}
+function addProduct(){
+ const name=document.getElementById("pName").value.trim();
+ const category=document.getElementById("pCategory").value;
+ const price=Number(document.getElementById("pPrice").value);
+ const stock=Number(document.getElementById("pStock").value);
+ if(!name||price<=0||stock<0||document.getElementById("pPrice").value==="")
+  return alert("Enter valid product details");
+ data.products.push({id:Date.now(),name,category,price,stock});
+ saveData();renderAdmin();renderShop();
+ ["pName","pPrice","pStock"].forEach(id=>document.getElementById(id).value="");
+ alert("Product added");
+}
+function addSale(){
+ const name=document.getElementById("cName").value.trim();
+ const phone=document.getElementById("cPhone").value.trim();
+ const item=document.getElementById("cItem").value.trim();
+ const total=Number(document.getElementById("cTotal").value);
+ const paid=Number(document.getElementById("cPaid").value);
+ const date=document.getElementById("cDate").value||today();
+ if(!name||!item||total<=0||paid<0||paid>total)
+  return alert("Check customer, item and amount details");
+ const customer={
+  id:Date.now(),name,phone,item,total,paid,date
+ };
+ data.customers.push(customer);
+ if(paid>0)data.payments.push({
+  customerId:customer.id,name,date,amount:paid,note:"Initial payment"
+ });
+ saveData();renderAdmin();
+ ["cName","cPhone","cItem","cTotal"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("cPaid").value="0";
+ alert("Sale saved");
+}
+function addPayment(){
+ const id=Number(document.getElementById("payCustomer").value);
+ const amount=Number(document.getElementById("payAmount").value);
+ const customer=data.customers.find(c=>c.id===id);
+ if(!customer||amount<=0)return alert("Select customer and enter amount");
+ const balance=customer.total-customer.paid;
+ if(amount>balance)return alert("Payment is greater than remaining balance");
+ const date=document.getElementById("payDate").value||today();
+ const note=document.getElementById("payNote").value.trim()||"Partial payment";
+ customer.paid+=amount;
+ data.payments.push({customerId:id,name:customer.name,date,amount,note});
+ saveData();renderAdmin();
+ document.getElementById("payAmount").value="";
+ document.getElementById("payNote").value="";
+ alert("Payment recorded");
+}
+function addReturn(){
+ const id=Number(document.getElementById("returnCustomer").value);
+ const customer=data.customers.find(c=>c.id===id);
+ const item=document.getElementById("returnItem").value.trim();
+ const amount=Number(document.getElementById("returnAmount").value);
+ const date=document.getElementById("returnDate").value||today();
+ const status=document.getElementById("refundStatus").value;
+ if(!customer||!item||amount<0)return alert("Enter valid return details");
+ data.returns.push({customerId:id,name:customer.name,item,amount,date,status});
+ saveData();renderAdmin();
+ document.getElementById("returnItem").value="";
+ document.getElementById("returnAmount").value="";
+ alert("Return saved");
+}
+function deleteProduct(id){
+ if(!confirm("Delete this product?"))return;
+ data.products=data.products.filter(p=>p.id!==id);
+ saveData();renderAdmin();renderShop();
+}
+function renderAdmin(){
+ const pending=data.customers.reduce((s,c)=>s+(c.total-c.paid),0);
+ document.getElementById("totalProducts").textContent=data.products.length;
+ document.getElementById("totalCustomers").textContent=data.customers.length;
+ document.getElementById("totalPending").textContent=money(pending);
+
+ document.getElementById("productRows").innerHTML=data.products.map(p=>`
+  <tr><td>${safe(p.name)}</td><td>${safe(p.category)}</td>
+  <td>${money(p.price)}</td><td>${p.stock}</td>
+  <td><button class="smallbtn danger" onclick="deleteProduct(${p.id})">Delete</button></td></tr>
+ `).join("")||"<tr><td colspan='5'>No products</td></tr>";
+
+ document.getElementById("customerRows").innerHTML=data.customers.map(c=>`
+  <tr><td>${safe(c.name)}</td><td>${safe(c.phone)}</td><td>${safe(c.item)}</td>
+  <td>${money(c.total)}</td><td>${money(c.paid)}</td>
+  <td>${money(c.total-c.paid)}</td></tr>
+ `).join("")||"<tr><td colspan='6'>No customer sales</td></tr>";
+
+ document.getElementById("paymentRows").innerHTML=data.payments.map(p=>`
+  <tr><td>${safe(p.date)}</td><td>${safe(p.name)}</td>
+  <td>${money(p.amount)}</td><td>${safe(p.note)}</td></tr>
+ `).join("")||"<tr><td colspan='4'>No payments</td></tr>";
+
+ document.getElementById("returnRows").innerHTML=data.returns.map(r=>`
+  <tr><td>${safe(r.date)}</td><td>${safe(r.name)}</td>
+  <td>${safe(r.item)}</td><td>${money(r.amount)}</td><td>${safe(r.status)}</td></tr>
+ `).join("")||"<tr><td colspan='5'>No returns</td></tr>";
+
+ document.getElementById("orderRows").innerHTML=data.orders.map(o=>`
+  <tr><td>${safe(o.name)}</td><td>${safe(o.phone)}</td>
+  <td>${safe(o.items)}</td><td>${money(o.total)}</td><td>${safe(o.date)}</td></tr>
+ `).join("")||"<tr><td colspan='5'>No order requests</td></tr>";
+
+ const options=data.customers.map(c=>
+  `<option value="${c.id}">${safe(c.name)} — ${safe(c.item)} (Due ${money(c.total-c.paid)})</option>`
+ ).join("");
+ document.getElementById("payCustomer").innerHTML=options||"<option value=''>No customers</option>";
+ document.getElementById("returnCustomer").innerHTML=options||"<option value=''>No customers</option>";
+}
+loadData();
+document.getElementById("cDate").value=today();
+document.getElementById("payDate").value=today();
+document.getElementById("returnDate").value=today();
+renderShop();
+renderAdmin();
+</script>
+</body>
+</html>

@@ -24,8 +24,8 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:9px;borde
 <section id="account" class="hidden"><h2>My Account</h2><div id="myinfo" class="panel">Login to view your account.</div><div class="panel"><h3>My Orders</h3><div id="myorders"></div></div><div class="panel"><h3>My Payments</h3><div id="mypayments"></div></div><div class="panel"><h3>My Returns</h3><div id="myreturns"></div></div></section>
 <section id="admin" class="hidden"><h2>Admin Dashboard</h2><div class="notice">Only the account assigned the admin role in Supabase can access customer records. Never place the service-role key in this file.</div><div id="adminbox" class="panel">Admin login required.</div></section>
 </main><script>
-const URL="https://dfxiteikhdzoqvsqqxtz.supabase.co",KEY="sb_publishable_f93YaMxFv66W2XTjupBBAQ_IJGNoGO1";
-const sb=(!URL.includes("PASTE_")&&!KEY.includes("PASTE_"))?supabase.createClient(URL,KEY):null;
+const SB_URL="https://dfxiteikhdzoqvsqqxtz.supabase.co",SB_KEY="sb_publishable_f93YaMxFv66W2XTjupBBAQ_IJGNoGO1";
+const sb=supabase.createClient(SB_URL,SB_KEY);
 let user=null,profile=null,products=[],cart=[];
 const $=id=>document.getElementById(id), val=id=>$(id).value.trim(), rs=n=>"₹"+Number(n||0).toLocaleString("en-IN");
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -36,7 +36,7 @@ async function getProfile(){let r=await sb.from("profiles").select("*").eq("id",
 async function signup(){if(!sb)return alert("Connect Supabase first");let {error}=await sb.auth.signUp({email:val("email"),password:val("pass"),options:{data:{full_name:val("name"),phone:val("phone")}}});$("authmsg").textContent=error?error.message:"Account created. Verify email if requested, then login.";}
 async function login(){if(!sb)return alert("Connect Supabase first");let {data,error}=await sb.auth.signInWithPassword({email:val("email"),password:val("pass")});if(error)return alert(error.message);user=data.user;await getProfile();show("account");}
 async function logout(){if(sb)await sb.auth.signOut();user=null;profile=null;show("shop");}
-async function loadProducts(){if(!sb)return;let {data,error}=await sb.from("products").select("*").eq("active",true).order("created_at",{ascending:false});if(error)return console.error(error);products=data||[];renderProducts();}
+async function loadProducts(){if(!sb)return;let {data,error}=await sb.from("products").select("*").eq("active",true).order("created_at",{ascending:false});if(error){$("products").innerHTML="<p class='notice'>Error: "+esc(error.message)+"</p>";return console.error(error);}products=data||[];renderProducts();}
 function renderProducts(){let q=($("q")?.value||"").toLowerCase(),cat=$("cat")?.value||"All";$("products").innerHTML=products.filter(p=>(p.name+" "+(p.description||"")).toLowerCase().includes(q)&&(cat==="All"||p.category===cat)).map(p=>`<div class="card"><div class="ph">🛍️</div><h3>${esc(p.name)}</h3><p>${esc(p.category)}</p><p>${esc(p.description||"")}</p><div class="price">${rs(p.price)}</div><p class="muted">Stock: ${p.stock}</p><button ${p.stock<1?"disabled":""} onclick="add('${p.id}')">Add to Cart</button></div>`).join("")||"No products found";}
 function add(id){let x=cart.find(x=>x.id===id);if(x)x.qty++;else cart.push({id,qty:1});renderCart();}
 function renderCart(){$("cart").innerHTML=cart.map(x=>{let p=products.find(p=>p.id===x.id);return p?`<p>${esc(p.name)} × ${x.qty} — ${rs(p.price*x.qty)}</p>`:""}).join("")||"Cart empty";}
